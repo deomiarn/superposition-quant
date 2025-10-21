@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Superposition Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .state-input {
+            margin-bottom: 20px;
+        }
+
+        .state-input h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .input-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            color: #555;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        input[type="number"] {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .info-text {
+            color: #888;
+            font-size: 0.8em;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .results-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .result-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .result-box h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-label {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .result-value {
+            color: #667eea;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+
+        .visualization {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .visualization h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        #probabilityChart {
+            max-width: 100%;
+            height: 300px;
+        }
+
+        .bar-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            height: 200px;
+            margin: 20px 0;
+            padding: 10px;
+            border-bottom: 2px solid #333;
+        }
+
+        .bar-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            margin: 0 10px;
+        }
+
+        .bar {
+            width: 100%;
+            max-width: 100px;
+            background: linear-gradient(to top, #667eea, #764ba2);
+            border-radius: 8px 8px 0 0;
+            position: relative;
+            transition: all 0.5s ease;
+        }
+
+        .bar-label {
+            margin-top: 10px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .bar-value {
+            position: absolute;
+            top: -25px;
+            width: 100%;
+            text-align: center;
+            font-size: 0.9em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .phase-diagram {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .complex-plane {
+            display: inline-block;
+            position: relative;
+            margin: 20px auto;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            .input-group {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚛️ Quantum Superposition Calculator</h1>
+        <p class="subtitle">Calculate and visualize quantum state superpositions</p>
+
+        <div class="input-section">
+            <div class="state-input">
+                <h3>State |0⟩ (Alpha α)</h3>
+                <div class="input-group">
+                    <div class="input-field">
+                        <label for="alpha-real">Real Part (α_r)</label>
+                        <input type="number" id="alpha-real" step="0.01" value="0.707">
+                    </div>
+                    <div class="input-field">
+                        <label for="alpha-imag">Imaginary Part (α_i)</label>
+                        <input type="number" id="alpha-imag" step="0.01" value="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="state-input">
+                <h3>State |1⟩ (Beta β)</h3>
+                <div class="input-group">
+                    <div class="input-field">
+                        <label for="beta-real">Real Part (β_r)</label>
+                        <input type="number" id="beta-real" step="0.01" value="0.707">
+                    </div>
+                    <div class="input-field">
+                        <label for="beta-imag">Imaginary Part (β_i)</label>
+                        <input type="number" id="beta-imag" step="0.01" value="0">
+                    </div>
+                </div>
+            </div>
+
+            <p class="info-text">
+                ℹ️ Quantum state: |ψ⟩ = α|0⟩ + β|1⟩ where |α|² + |β|² = 1 (normalized)
+            </p>
+
+            <button onclick="calculateSuperposition()">Calculate Superposition</button>
+        </div>
+
+        <div class="results-section" id="results">
+            <div class="result-box">
+                <h3>📊 Calculation Results</h3>
+                <div class="result-item">
+                    <span class="result-label">α (Amplitude)</span>
+                    <span class="result-value" id="alpha-display"></span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">β (Amplitude)</span>
+                    <span class="result-value" id="beta-display"></span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">|α|² (Probability |0⟩)</span>
+                    <span class="result-value" id="prob-0"></span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">|β|² (Probability |1⟩)</span>
+                    <span class="result-value" id="prob-1"></span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Normalization</span>
+                    <span class="result-value" id="normalization"></span>
+                </div>
+            </div>
+
+            <div class="visualization">
+                <h3>📈 Probability Distribution</h3>
+                <div class="bar-container" id="bar-chart"></div>
+            </div>
+
+            <div class="visualization phase-diagram">
+                <h3>🎯 Complex Plane Visualization</h3>
+                <canvas id="complex-plane" width="400" height="400"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateSuperposition() {
+            // Get input values
+            const alphaReal = parseFloat(document.getElementById('alpha-real').value) || 0;
+            const alphaImag = parseFloat(document.getElementById('alpha-imag').value) || 0;
+            const betaReal = parseFloat(document.getElementById('beta-real').value) || 0;
+            const betaImag = parseFloat(document.getElementById('beta-imag').value) || 0;
+
+            // Create complex numbers
+            const alpha = { real: alphaReal, imag: alphaImag };
+            const beta = { real: betaReal, imag: betaImag };
+
+            // Calculate magnitudes (amplitudes)
+            const alphaMag = Math.sqrt(alpha.real ** 2 + alpha.imag ** 2);
+            const betaMag = Math.sqrt(beta.real ** 2 + beta.imag ** 2);
+
+            // Calculate probabilities
+            const prob0 = alphaMag ** 2;
+            const prob1 = betaMag ** 2;
+
+            // Check normalization
+            const normalization = prob0 + prob1;
+
+            // Normalize if needed
+            let normalizedAlpha = { ...alpha };
+            let normalizedBeta = { ...beta };
+
+            if (Math.abs(normalization - 1.0) > 0.001) {
+                const normFactor = Math.sqrt(normalization);
+                normalizedAlpha.real /= normFactor;
+                normalizedAlpha.imag /= normFactor;
+                normalizedBeta.real /= normFactor;
+                normalizedBeta.imag /= normFactor;
+            }
+
+            // Recalculate after normalization
+            const normAlphaMag = Math.sqrt(normalizedAlpha.real ** 2 + normalizedAlpha.imag ** 2);
+            const normBetaMag = Math.sqrt(normalizedBeta.real ** 2 + normalizedBeta.imag ** 2);
+            const normProb0 = normAlphaMag ** 2;
+            const normProb1 = normBetaMag ** 2;
+
+            // Display results
+            displayResults(normalizedAlpha, normalizedBeta, normProb0, normProb1, normProb0 + normProb1);
+
+            // Visualize
+            visualizeProbabilities(normProb0, normProb1);
+            drawComplexPlane(normalizedAlpha, normalizedBeta);
+
+            // Show results section
+            document.getElementById('results').classList.add('active');
+        }
+
+        function formatComplex(c) {
+            const real = c.real.toFixed(4);
+            const imag = c.imag.toFixed(4);
+            const imagSign = c.imag >= 0 ? '+' : '';
+            return `${real} ${imagSign} ${imag}i`;
+        }
+
+        function displayResults(alpha, beta, prob0, prob1, norm) {
+            document.getElementById('alpha-display').textContent = formatComplex(alpha);
+            document.getElementById('beta-display').textContent = formatComplex(beta);
+            document.getElementById('prob-0').textContent = (prob0 * 100).toFixed(2) + '%';
+            document.getElementById('prob-1').textContent = (prob1 * 100).toFixed(2) + '%';
+
+            const normStatus = Math.abs(norm - 1.0) < 0.001 ? '✓ Normalized' : '⚠ Not normalized';
+            document.getElementById('normalization').textContent = `${norm.toFixed(4)} ${normStatus}`;
+        }
+
+        function visualizeProbabilities(prob0, prob1) {
+            const barChart = document.getElementById('bar-chart');
+            const maxHeight = 200;
+
+            barChart.innerHTML = `
+                <div class="bar-wrapper">
+                    <div class="bar" style="height: ${prob0 * maxHeight}px">
+                        <div class="bar-value">${(prob0 * 100).toFixed(1)}%</div>
+                    </div>
+                    <div class="bar-label">|0⟩</div>
+                </div>
+                <div class="bar-wrapper">
+                    <div class="bar" style="height: ${prob1 * maxHeight}px">
+                        <div class="bar-value">${(prob1 * 100).toFixed(1)}%</div>
+                    </div>
+                    <div class="bar-label">|1⟩</div>
+                </div>
+            `;
+        }
+
+        function drawComplexPlane(alpha, beta) {
+            const canvas = document.getElementById('complex-plane');
+            const ctx = canvas.getContext('2d');
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const scale = 150;
+
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw axes
+            ctx.strokeStyle = '#ddd';
+            ctx.lineWidth = 2;
+
+            // Real axis
+            ctx.beginPath();
+            ctx.moveTo(0, centerY);
+            ctx.lineTo(canvas.width, centerY);
+            ctx.stroke();
+
+            // Imaginary axis
+            ctx.beginPath();
+            ctx.moveTo(centerX, 0);
+            ctx.lineTo(centerX, canvas.height);
+            ctx.stroke();
+
+            // Draw unit circle
+            ctx.strokeStyle = '#e0e0e0';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, scale, 0, 2 * Math.PI);
+            ctx.stroke();
+
+            // Draw alpha vector
+            const alphaX = centerX + alpha.real * scale;
+            const alphaY = centerY - alpha.imag * scale;
+
+            ctx.strokeStyle = '#667eea';
+            ctx.fillStyle = '#667eea';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(alphaX, alphaY);
+            ctx.stroke();
+
+            // Draw alpha point
+            ctx.beginPath();
+            ctx.arc(alphaX, alphaY, 6, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // Draw beta vector
+            const betaX = centerX + beta.real * scale;
+            const betaY = centerY - beta.imag * scale;
+
+            ctx.strokeStyle = '#764ba2';
+            ctx.fillStyle = '#764ba2';
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(betaX, betaY);
+            ctx.stroke();
+
+            // Draw beta point
+            ctx.beginPath();
+            ctx.arc(betaX, betaY, 6, 0, 2 * Math.PI);
+            ctx.fill();
+
+            // Labels
+            ctx.fillStyle = '#333';
+            ctx.font = '14px Arial';
+            ctx.fillText('Re', canvas.width - 25, centerY - 10);
+            ctx.fillText('Im', centerX + 10, 20);
+
+            // Alpha label
+            ctx.fillStyle = '#667eea';
+            ctx.font = 'bold 16px Arial';
+            ctx.fillText('α', alphaX + 10, alphaY - 10);
+
+            // Beta label
+            ctx.fillStyle = '#764ba2';
+            ctx.fillText('β', betaX + 10, betaY - 10);
+
+            // Draw axis labels
+            ctx.fillStyle = '#888';
+            ctx.font = '12px Arial';
+            ctx.fillText('1', centerX + scale + 5, centerY - 5);
+            ctx.fillText('-1', centerX - scale - 20, centerY - 5);
+            ctx.fillText('i', centerX + 5, centerY - scale + 15);
+            ctx.fillText('-i', centerX + 5, centerY + scale - 5);
+        }
+
+        // Initialize with default values
+        window.addEventListener('load', () => {
+            calculateSuperposition();
+        });
+    </script>
+</body>
+</html>
