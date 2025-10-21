@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unitary Matrix Checker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        nav {
+            width: 100%;
+            max-width: 1000px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        nav a {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        nav a:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .size-selector {
+            margin-bottom: 20px;
+        }
+
+        .size-selector label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .size-selector select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+        }
+
+        .matrix-grid {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .matrix-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .matrix-cell label {
+            font-size: 12px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .complex-input {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .complex-input input {
+            flex: 1;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .complex-input input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .complex-input span {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .preset-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .preset-btn {
+            padding: 10px 20px;
+            background: #f0f0f0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .preset-btn:hover {
+            background: #e0e0e0;
+            border-color: #667eea;
+        }
+
+        .check-button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .check-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .results-section {
+            margin-top: 30px;
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.5s ease;
+        }
+
+        .results-section.active {
+            opacity: 1;
+            max-height: 2000px;
+        }
+
+        .result-status {
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .result-status.unitary {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .result-status.not-unitary {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .result-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .result-box h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .matrix-display {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+
+        .matrix-table {
+            border-collapse: collapse;
+            margin: 0 auto;
+        }
+
+        .matrix-table td {
+            padding: 8px 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+            min-width: 80px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .property-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .property-list li {
+            padding: 10px;
+            background: white;
+            margin-bottom: 5px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .property-label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .property-value {
+            color: #667eea;
+            font-family: 'Courier New', monospace;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .matrix-table td {
+                min-width: 60px;
+                font-size: 12px;
+                padding: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html">Superposition Calculator</a>
+        <a href="matrix-check.html" style="background: rgba(255, 255, 255, 0.3);">Unitary Matrix Checker</a>
+    </nav>
+
+    <div class="container">
+        <h1>🔢 Unitary Matrix Checker</h1>
+        <p class="subtitle">Check if a complex matrix is unitary (U†U = I)</p>
+
+        <div class="input-section">
+            <div class="size-selector">
+                <label for="matrixSize">Matrix Size:</label>
+                <select id="matrixSize" onchange="updateMatrixGrid()">
+                    <option value="2">2x2</option>
+                    <option value="3">3x3</option>
+                    <option value="4">4x4</option>
+                </select>
+            </div>
+
+            <div class="preset-buttons">
+                <button class="preset-btn" onclick="loadIdentity()">Identity Matrix</button>
+                <button class="preset-btn" onclick="loadPauliX()">Pauli-X (2x2)</button>
+                <button class="preset-btn" onclick="loadPauliY()">Pauli-Y (2x2)</button>
+                <button class="preset-btn" onclick="loadPauliZ()">Pauli-Z (2x2)</button>
+                <button class="preset-btn" onclick="loadHadamard()">Hadamard (2x2)</button>
+                <button class="preset-btn" onclick="loadClear()">Clear</button>
+            </div>
+
+            <div id="matrixGrid" class="matrix-grid"></div>
+
+            <button class="check-button" onclick="checkUnitary()">Check if Unitary</button>
+        </div>
+
+        <div id="results" class="results-section">
+            <div id="statusMessage" class="result-status"></div>
+
+            <div class="result-box">
+                <h3>Input Matrix (U)</h3>
+                <div id="inputMatrix" class="matrix-display"></div>
+            </div>
+
+            <div class="result-box">
+                <h3>Conjugate Transpose (U†)</h3>
+                <div id="conjugateMatrix" class="matrix-display"></div>
+            </div>
+
+            <div class="result-box">
+                <h3>Product (U†U)</h3>
+                <div id="productMatrix" class="matrix-display"></div>
+            </div>
+
+            <div class="result-box">
+                <h3>Properties</h3>
+                <ul id="properties" class="property-list"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize matrix grid
+        let currentSize = 2;
+
+        function updateMatrixGrid() {
+            currentSize = parseInt(document.getElementById('matrixSize').value);
+            const grid = document.getElementById('matrixGrid');
+            grid.innerHTML = '';
+            grid.style.gridTemplateColumns = `repeat(${currentSize}, 1fr)`;
+
+            for (let i = 0; i < currentSize; i++) {
+                for (let j = 0; j < currentSize; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'matrix-cell';
+                    cell.innerHTML = `
+                        <label>U[${i},${j}]</label>
+                        <div class="complex-input">
+                            <input type="number" step="any" id="real_${i}_${j}" placeholder="Real" value="0">
+                            <span>+</span>
+                            <input type="number" step="any" id="imag_${i}_${j}" placeholder="Imag" value="0">
+                            <span>i</span>
+                        </div>
+                    `;
+                    grid.appendChild(cell);
+                }
+            }
+        }
+
+        // Complex number operations
+        class Complex {
+            constructor(real, imag) {
+                this.real = real;
+                this.imag = imag;
+            }
+
+            add(c) {
+                return new Complex(this.real + c.real, this.imag + c.imag);
+            }
+
+            multiply(c) {
+                return new Complex(
+                    this.real * c.real - this.imag * c.imag,
+                    this.real * c.imag + this.imag * c.real
+                );
+            }
+
+            conjugate() {
+                return new Complex(this.real, -this.imag);
+            }
+
+            magnitude() {
+                return Math.sqrt(this.real * this.real + this.imag * this.imag);
+            }
+
+            toString() {
+                if (Math.abs(this.imag) < 1e-10) {
+                    return this.real.toFixed(4);
+                }
+                const sign = this.imag >= 0 ? '+' : '';
+                return `${this.real.toFixed(4)}${sign}${this.imag.toFixed(4)}i`;
+            }
+        }
+
+        // Matrix operations
+        function getMatrixFromInput() {
+            const matrix = [];
+            for (let i = 0; i < currentSize; i++) {
+                matrix[i] = [];
+                for (let j = 0; j < currentSize; j++) {
+                    const real = parseFloat(document.getElementById(`real_${i}_${j}`).value) || 0;
+                    const imag = parseFloat(document.getElementById(`imag_${i}_${j}`).value) || 0;
+                    matrix[i][j] = new Complex(real, imag);
+                }
+            }
+            return matrix;
+        }
+
+        function conjugateTranspose(matrix) {
+            const n = matrix.length;
+            const result = [];
+            for (let i = 0; i < n; i++) {
+                result[i] = [];
+                for (let j = 0; j < n; j++) {
+                    result[i][j] = matrix[j][i].conjugate();
+                }
+            }
+            return result;
+        }
+
+        function multiplyMatrices(A, B) {
+            const n = A.length;
+            const result = [];
+            for (let i = 0; i < n; i++) {
+                result[i] = [];
+                for (let j = 0; j < n; j++) {
+                    let sum = new Complex(0, 0);
+                    for (let k = 0; k < n; k++) {
+                        sum = sum.add(A[i][k].multiply(B[k][j]));
+                    }
+                    result[i][j] = sum;
+                }
+            }
+            return result;
+        }
+
+        function isIdentityMatrix(matrix, tolerance = 1e-6) {
+            const n = matrix.length;
+            for (let i = 0; i < n; i++) {
+                for (let j = 0; j < n; j++) {
+                    const expected = (i === j) ? new Complex(1, 0) : new Complex(0, 0);
+                    const diff = Math.abs(matrix[i][j].real - expected.real) +
+                                Math.abs(matrix[i][j].imag - expected.imag);
+                    if (diff > tolerance) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        function matrixToHTML(matrix) {
+            let html = '<table class="matrix-table"><tbody>';
+            for (let i = 0; i < matrix.length; i++) {
+                html += '<tr>';
+                for (let j = 0; j < matrix[i].length; j++) {
+                    html += `<td>${matrix[i][j].toString()}</td>`;
+                }
+                html += '</tr>';
+            }
+            html += '</tbody></table>';
+            return html;
+        }
+
+        function calculateDeterminant(matrix) {
+            // Simplified determinant for 2x2
+            if (matrix.length === 2) {
+                return matrix[0][0].multiply(matrix[1][1]).add(
+                    matrix[0][1].multiply(matrix[1][0]).multiply(new Complex(-1, 0))
+                );
+            }
+            return new Complex(0, 0); // Placeholder for larger matrices
+        }
+
+        function checkUnitary() {
+            const U = getMatrixFromInput();
+            const Udagger = conjugateTranspose(U);
+            const product = multiplyMatrices(Udagger, U);
+            const isUnitary = isIdentityMatrix(product);
+
+            // Display results
+            const results = document.getElementById('results');
+            results.classList.add('active');
+
+            const statusMessage = document.getElementById('statusMessage');
+            statusMessage.className = `result-status ${isUnitary ? 'unitary' : 'not-unitary'}`;
+            statusMessage.textContent = isUnitary ?
+                '✓ This matrix IS unitary!' :
+                '✗ This matrix is NOT unitary';
+
+            document.getElementById('inputMatrix').innerHTML = matrixToHTML(U);
+            document.getElementById('conjugateMatrix').innerHTML = matrixToHTML(Udagger);
+            document.getElementById('productMatrix').innerHTML = matrixToHTML(product);
+
+            // Calculate properties
+            const det = currentSize === 2 ? calculateDeterminant(U) : new Complex(0, 0);
+
+            const properties = [
+                { label: 'Matrix Size', value: `${currentSize}×${currentSize}` },
+                { label: 'Is Unitary', value: isUnitary ? 'Yes' : 'No' },
+                { label: 'U†U = I', value: isUnitary ? 'True' : 'False' },
+                { label: 'Determinant Magnitude', value: currentSize === 2 ? det.magnitude().toFixed(4) : 'N/A' }
+            ];
+
+            let propertiesHTML = '';
+            properties.forEach(prop => {
+                propertiesHTML += `
+                    <li>
+                        <span class="property-label">${prop.label}:</span>
+                        <span class="property-value">${prop.value}</span>
+                    </li>
+                `;
+            });
+            document.getElementById('properties').innerHTML = propertiesHTML;
+        }
+
+        // Preset matrices
+        function loadIdentity() {
+            const size = parseInt(document.getElementById('matrixSize').value);
+            for (let i = 0; i < size; i++) {
+                for (let j = 0; j < size; j++) {
+                    document.getElementById(`real_${i}_${j}`).value = (i === j) ? '1' : '0';
+                    document.getElementById(`imag_${i}_${j}`).value = '0';
+                }
+            }
+        }
+
+        function loadPauliX() {
+            document.getElementById('matrixSize').value = '2';
+            updateMatrixGrid();
+            document.getElementById('real_0_0').value = '0';
+            document.getElementById('real_0_1').value = '1';
+            document.getElementById('real_1_0').value = '1';
+            document.getElementById('real_1_1').value = '0';
+            setAllImag('0');
+        }
+
+        function loadPauliY() {
+            document.getElementById('matrixSize').value = '2';
+            updateMatrixGrid();
+            document.getElementById('real_0_0').value = '0';
+            document.getElementById('real_0_1').value = '0';
+            document.getElementById('real_1_0').value = '0';
+            document.getElementById('real_1_1').value = '0';
+            document.getElementById('imag_0_0').value = '0';
+            document.getElementById('imag_0_1').value = '-1';
+            document.getElementById('imag_1_0').value = '1';
+            document.getElementById('imag_1_1').value = '0';
+        }
+
+        function loadPauliZ() {
+            document.getElementById('matrixSize').value = '2';
+            updateMatrixGrid();
+            document.getElementById('real_0_0').value = '1';
+            document.getElementById('real_0_1').value = '0';
+            document.getElementById('real_1_0').value = '0';
+            document.getElementById('real_1_1').value = '-1';
+            setAllImag('0');
+        }
+
+        function loadHadamard() {
+            document.getElementById('matrixSize').value = '2';
+            updateMatrixGrid();
+            const val = (1 / Math.sqrt(2)).toFixed(6);
+            document.getElementById('real_0_0').value = val;
+            document.getElementById('real_0_1').value = val;
+            document.getElementById('real_1_0').value = val;
+            document.getElementById('real_1_1').value = `-${val}`;
+            setAllImag('0');
+        }
+
+        function loadClear() {
+            const size = parseInt(document.getElementById('matrixSize').value);
+            for (let i = 0; i < size; i++) {
+                for (let j = 0; j < size; j++) {
+                    document.getElementById(`real_${i}_${j}`).value = '0';
+                    document.getElementById(`imag_${i}_${j}`).value = '0';
+                }
+            }
+        }
+
+        function setAllImag(value) {
+            const size = parseInt(document.getElementById('matrixSize').value);
+            for (let i = 0; i < size; i++) {
+                for (let j = 0; j < size; j++) {
+                    document.getElementById(`imag_${i}_${j}`).value = value;
+                }
+            }
+        }
+
+        // Initialize on load
+        updateMatrixGrid();
+    </script>
+</body>
+</html>
